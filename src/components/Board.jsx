@@ -1,5 +1,8 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Stage, Layer, Line } from "react-konva";
+import io from "socket.io-client";
+
+const socket = io("http://localhost:5000"); // connect backend
 
 function Blackboard() {
   const [tool, setTool] = useState("pen");
@@ -7,33 +10,48 @@ function Blackboard() {
   const [showRoomOptions, setShowRoomOptions] = useState(false);
   const isDrawing = useRef(false);
 
-  // 🖊 Handle Mouse Down
+  // Listen for broadcasted drawings from server
+  useEffect(() => {
+    socket.on("broadCast", (data) => {
+      setLines((prevLines) => [...prevLines, data]); // add incoming line
+    });
+
+    return () => {
+      socket.off("broadCast");
+    };
+  }, []);
+
   const handleMouseDown = (e) => {
     isDrawing.current = true;
     const pos = e.target.getStage().getPointerPosition();
-    setLines([...lines, { tool, points: [pos.x, pos.y] }]);
+    const newLine = { tool, points: [pos.x, pos.y] };
+    setLines([...lines, newLine]);
+
+    socket.emit("broadCast", newLine); // send to server
   };
 
-  // 🖊 Handle Mouse Move
   const handleMouseMove = (e) => {
     if (!isDrawing.current) return;
+
     const stage = e.target.getStage();
     const point = stage.getPointerPosition();
-    let lastLine = lines[lines.length - 1];
 
+    let lastLine = lines[lines.length - 1];
     lastLine.points = lastLine.points.concat([point.x, point.y]);
-    lines.splice(lines.length - 1, 1, lastLine);
-    setLines(lines.concat());
+
+    const updatedLines = lines.slice(0, -1).concat(lastLine);
+    setLines(updatedLines);
+
+    socket.emit("broadCast", lastLine); // broadcast as user draws
   };
 
-  // 🖊 Handle Mouse Up
   const handleMouseUp = () => {
     isDrawing.current = false;
   };
 
   return (
     <div className="flex w-full h-screen bg-gray-100">
-      {/* Left Toolbar */}
+      {/* Toolbar */}
       <div className="w-14 bg-white shadow-lg flex flex-col items-center space-y-6 p-3">
         <button
           onClick={() => setTool("pen")}
@@ -59,6 +77,7 @@ function Blackboard() {
         </button>
       </div>
 
+      {/* Blackboard */}
       <Stage
         width={window.innerWidth - 250}
         height={window.innerHeight}
@@ -67,25 +86,6 @@ function Blackboard() {
         onMouseup={handleMouseUp}
         className="flex-1 bg-gray-900 cursor-crosshair"
       >
-
-        {/* <Layer>
-          {[...Array(100)].map((_, i) => (
-            <React.Fragment key={i}>
-              <Line
-                points={[i * 50, 0, i * 50, window.innerHeight]}
-                stroke="#e5e7eb"
-                strokeWidth={1}
-              />
-              <Line
-                points={[0, i * 50, window.innerWidth, i * 50]}
-                stroke="#e5e7eb"
-                strokeWidth={1}
-              />
-            </React.Fragment>
-          ))}
-        </Layer> */}
-
-        {/* Drawing Layer (eraser works only here) */}
         <Layer>
           {lines.map((line, i) => (
             <Line
