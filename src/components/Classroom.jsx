@@ -1,120 +1,61 @@
 import React, { useState } from "react";
 import Board from "./Board";
+import { Link } from "react-router-dom";
+
 
 function Classroom() {
-  const [formData, setFormData] = useState({
-    institution: "",
-    teacher: "",
-    className: "",
-  });
-
-  const [stage, setStage] = useState("form"); // "form" | "created"
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log("Classroom Created:", formData);
-    setStage("created");
-  };
-
+  
   return (
-    <div className="w-full h-screen bg-gray-900 text-white">
-      {stage === "form" ? (
-        // FORM VIEW
-        <div className="flex items-center justify-center h-full">
-          <form
-            onSubmit={handleSubmit}
-            className="bg-gray-800 p-8 rounded-2xl shadow-2xl w-[400px] space-y-6 animate-fadeIn"
+    <div className="w-full h-screen bg-gray-900 text-white flex flex-col">
+
+      <header className="bg-gray-800 p-4 flex items-center justify-between shadow-md relative">
+        <div>
+          <h2 className="text-xl font-bold">
+            {formData.className || "Untitled Class"}
+          </h2>
+          <p className="text-sm text-gray-300">
+            {formData.institution || "Institution"} —{" "}
+            {formData.teacher || "Teacher"}
+          </p>
+        </div>
+
+
+        <div className="relative">
+          <button
+            className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-4 py-2 rounded-xl shadow-md hover:from-blue-600 hover:to-indigo-700 transition-all duration-300"
+            onClick={() => setShowRoomOptions(!showRoomOptions)}
           >
-            <h2 className="text-3xl font-bold text-center mb-6">
-              Create Classroom
-            </h2>
+            {showRoomOptions ? "Close" : "Create a Room"}
+          </button>
 
-            <div>
-              <label className="block mb-2 text-sm font-medium">
-                Institution Name
-              </label>
-              <input
-                type="text"
-                name="institution"
-                value={formData.institution}
-                onChange={handleChange}
-                placeholder="Enter institution name"
-                className="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
+
+          <div
+              className={`absolute right-0 mt-2 bg-white text-gray-900 rounded-xl shadow-lg overflow-hidden transition-all duration-300 ${showRoomOptions ? "max-h-60 opacity-100" : "max-h-0 opacity-0"
+              }`}
+          >
+            <div className="flex flex-col w-48">
+              <Link to="/create" state={{type:"Classroom"}}>
+                <button className="w-full bg-green-500 text-white px-4 py-2 hover:bg-green-600 transition">
+                  Classroom
+                </button> </Link>
+              <Link to="/create" state={{type:"Meeting"}}>
+                <button className="w-full bg-green-500 text-white px-4 py-2 hover:bg-green-600 transition">
+                  Meeting Room
+                </button> </Link>
+              <button className="w-full bg-pink-500 text-white px-4 py-2 hover:bg-pink-600 transition">
+                Join a Room
+              </button>
             </div>
-
-            <div>
-              <label className="block mb-2 text-sm font-medium">
-                Teacher Name
-              </label>
-              <input
-                type="text"
-                name="teacher"
-                value={formData.teacher}
-                onChange={handleChange}
-                placeholder="Enter teacher name"
-                className="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block mb-2 text-sm font-medium">
-                Class Name
-              </label>
-              <input
-                type="text"
-                name="className"
-                value={formData.className}
-                onChange={handleChange}
-                placeholder="Enter class name"
-                className="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 transition-colors p-3 rounded-lg font-semibold"
-            >
-              Create
-            </button>
-          </form>
-        </div>
-      ) : (
-        // CLASSROOM VIEW
-        <div className="flex flex-col h-full">
-          {/* Classroom Info */}
-          <div className="bg-gray-800 p-4 flex items-center justify-between shadow-md">
-            <div>
-              <h2 className="text-xl font-bold">{formData.className}</h2>
-              <p className="text-sm text-gray-300">
-                {formData.institution} — {formData.teacher}
-              </p>
-            </div>
-            <button
-              onClick={() => setStage("form")}
-              className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg"
-            >
-              Reset
-            </button>
-          </div>
-
-
-          <div className="flex-grow">
-            <Board />
           </div>
         </div>
-      )}
+      </header>
+
+
+      <div className="flex flex-grow">
+        <div className="flex-grow">
+          <Board />
+        </div>
+      </div>
     </div>
   );
 }

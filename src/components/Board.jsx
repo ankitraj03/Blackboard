@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Stage, Layer, Line } from "react-konva";
 import io from "socket.io-client";
 
-const socket = io("http://localhost:5000"); // connect backend
+const socket = io("http://localhost:5000");
 
 function Blackboard() {
   const [tool, setTool] = useState("pen");
@@ -10,10 +10,10 @@ function Blackboard() {
   const [showRoomOptions, setShowRoomOptions] = useState(false);
   const isDrawing = useRef(false);
 
-  // Listen for broadcasted drawings from server
+
   useEffect(() => {
     socket.on("broadCast", (data) => {
-      setLines((prevLines) => [...prevLines, data]); // add incoming line
+      setLines((prevLines) => [...prevLines, data]);
     });
 
     return () => {
@@ -27,7 +27,7 @@ function Blackboard() {
     const newLine = { tool, points: [pos.x, pos.y] };
     setLines([...lines, newLine]);
 
-    socket.emit("broadCast", newLine); // send to server
+    socket.emit("broadCast", newLine);
   };
 
   const handleMouseMove = (e) => {
@@ -42,7 +42,7 @@ function Blackboard() {
     const updatedLines = lines.slice(0, -1).concat(lastLine);
     setLines(updatedLines);
 
-    socket.emit("broadCast", lastLine); // broadcast as user draws
+    socket.emit("broadCast", lastLine); 
   };
 
   const handleMouseUp = () => {
@@ -50,9 +50,9 @@ function Blackboard() {
   };
 
   return (
-    <div className="flex w-full h-screen bg-gray-100">
-      {/* Toolbar */}
-      <div className="w-14 bg-white shadow-lg flex flex-col items-center space-y-6 p-3">
+    <div className="flex h-screen bg-gray-100">
+
+      <div className="w-14 bg-gray-900 shadow-lg flex flex-col items-center space-y-6 p-3">
         <button
           onClick={() => setTool("pen")}
           className={`p-2 rounded-lg hover:bg-blue-100 ${
@@ -77,7 +77,7 @@ function Blackboard() {
         </button>
       </div>
 
-      {/* Blackboard */}
+
       <Stage
         width={window.innerWidth - 250}
         height={window.innerHeight}
@@ -102,31 +102,6 @@ function Blackboard() {
           ))}
         </Layer>
       </Stage>
-
-      {/* Right Sidebar */}
-      <div className="w-56 bg-white shadow-xl p-6 flex flex-col items-center border-l border-gray-200">
-        <button
-          className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-4 py-2 rounded-xl shadow-md hover:from-blue-600 hover:to-indigo-700 transition-all duration-300"
-          onClick={() => setShowRoomOptions(!showRoomOptions)}
-        >
-          {showRoomOptions ? "Close" : "Create a Room"}
-        </button>
-
-        <div
-          className={`overflow-hidden transition-all duration-500 ease-in-out ${
-            showRoomOptions ? "max-h-40 mt-6 opacity-100" : "max-h-0 opacity-0"
-          } w-full`}
-        >
-          <div className="flex flex-col space-y-3">
-            <button className="w-full bg-green-500 text-white px-4 py-2 rounded-lg shadow hover:bg-green-600 transition">
-              Classroom
-            </button>
-            <button className="w-full bg-purple-500 text-white px-4 py-2 rounded-lg shadow hover:bg-purple-600 transition">
-              Meeting Room
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

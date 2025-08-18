@@ -4,6 +4,7 @@ import dotenv from 'dotenv'
 import mongoose from 'mongoose';
 import http from 'http';
 import { Server } from 'socket.io';
+import classRoutes from './routes/class_route.js'
 
 dotenv.config();
 
@@ -15,6 +16,7 @@ const server=http.createServer(app);
 
 app.use(cors());
 app.use(express.json());
+app.use('/api', classRoutes);
 
 
 const io= new Server(server, {
